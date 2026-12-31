@@ -1,0 +1,85 @@
+name: Publish Docker image
+
+# Builds linux/amd64 + linux/arm64 and pushes to:
+#   ghcr.io/joshsalvi/card-mix   (always; uses GITHUB_TOKEN)
+#   docker.io/<DOCKERHUB_USERNAME>/card-mix   (when DOCKERHUB_USERNAME + DOCKERHUB_TOKEN secrets exist)
+# Triggers: push to main (tags :latest + :sha-xxxxxxx), v* tags (adds :X.Y.Z), or manual run.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "unraid/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt pytest && python -m pytest -q tests
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+      DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image names
+        id: names
+        run: |
+          IMAGES="ghcr.io/${GITHUB_REPOSITORY,,}"
+          if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then IMAGES="$IMAGES,docker.io/${DH_USER}/card-mix"; echo "dockerhub=true" >> "$GITHUB_OUTPUT"; fi
+          echo "images=$IMAGES" >> "$GITHUB_OUTPUT"
+          echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ steps.names.outputs.images }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.names.outputs.version }},enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha,format=short
+          labels: |
+            org.opencontainers.image.title=cardmix
+            org.opencontainers.image.description=Make Yoto cards from your own music (unofficial)
+            org.opencontainers.image.licenses=MIT
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.names.outputs.dockerhub == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DH_USER }}
+          password: ${{ env.DH_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - if: steps.names.outputs.dockerhub == 'true'
+        uses: peter-evans/dockerhub-description@v4
+        continue-on-error: true
+        with:
+          username: ${{ env.DH_USER }}
+          password: ${{ env.DH_TOKEN }}
+          repository: ${{ env.DH_USER }}/card-mix
+          readme-filepath: README.md
+          short-description: "Make Yoto cards from your own music, with pixel-art icons (unofficial)"

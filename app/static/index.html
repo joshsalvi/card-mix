@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cardmix</title>
+<link rel="icon" href="/static/icon.png"><link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#library"><img src="/static/icon.png" alt="" width="28" height="28">Cardmix</a>
+  <nav id="nav" aria-label="Pages">
+    <a href="#library">Library</a><a href="#card">Card <b id="badge"></b></a><a href="#settings">Settings</a><a href="#help">Help</a>
+  </nav>
+</header>
+<main>
+  <section id="p-library" class="page">
+    <form id="search" role="search"><input id="q" type="search" placeholder="Search songs, albums, artists" aria-label="Search your music" autocomplete="off" enterkeyhint="search"></form>
+    <div id="scan" class="note" hidden></div>
+    <div id="results"></div>
+  </section>
+  <section id="p-card" class="page"></section>
+  <section id="p-settings" class="page wide"></section>
+  <section id="p-help" class="page wide"></section>
+</main>
+<div id="player" hidden>
+  <button id="pp" class="round" aria-label="Pause"></button>
+  <div class="now"><strong id="ptitle"></strong><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"></div>
+  <span id="ptime" class="num"></span><button id="px" class="ghost" aria-label="Close player">✕</button>
+  <audio id="audio" preload="none"></audio>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

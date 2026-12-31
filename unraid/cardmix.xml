@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>cardmix</Name>
+  <Repository>ghcr.io/joshsalvi/card-mix:latest</Repository>
+  <Registry>https://github.com/joshsalvi/card-mix/pkgs/container/card-mix</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/joshsalvi/card-mix/issues</Support>
+  <Project>https://github.com/joshsalvi/card-mix</Project>
+  <Overview>Make Yoto cards from your own music. Search your library, listen to previews, build a tracklist and give each track a 16x16 pixel icon: drawn by ComfyUI, found on yotoicons.com, uploaded, or drawn by hand. Converts FLAC and other files with the type, bitrate and volume you choose. Download a ZIP to upload yourself, or connect a Yoto account and send the playlist straight to it. Reads your music folder or Plex. Unofficial: not affiliated with Yoto.</Overview>
+  <Category>MediaApp:Music Tools: MediaServer:Music</Category>
+  <WebUI>http://[IP]:[PORT:8385]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/templates/cardmix.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/joshsalvi/card-mix/main/unraid/icon.png</Icon>
+  <ExtraParams>--read-only --tmpfs /tmp --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add SETGID --cap-add SETUID --security-opt no-new-privileges:true</ExtraParams>
+  <Config Name="Web page" Target="8385" Default="8385" Mode="tcp" Description="Cardmix web page." Type="Port" Display="always" Required="true" Mask="false">8385</Config>
+  <Config Name="Music" Target="/music" Default="/mnt/user/data/media/music" Mode="ro" Description="Your music folder, the same one Plex uses. Cardmix can only read it." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/music</Config>
+  <Config Name="Second music folder" Target="/music2" Default="" Mode="ro" Description="Optional." Type="Path" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Third music folder" Target="/music3" Default="" Mode="ro" Description="Optional." Type="Path" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Data" Target="/config" Default="/mnt/user/appdata/cardmix" Mode="rw" Description="Cards, icons, settings and the audio cache." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/cardmix</Config>
+  <Config Name="ComfyUI address" Target="COMFYUI_URL" Default="" Mode="" Description="Optional, draws icons. Example: http://192.168.1.10:8188" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Ollama address" Target="OLLAMA_URL" Default="" Mode="" Description="Optional, picks what to draw for each song. Example: http://192.168.1.10:11434" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Page password" Target="APP_PASSWORD" Default="" Mode="" Description="Optional. Blank means no login page, which is only fine on your own network." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Plex address" Target="PLEX_URL" Default="" Mode="" Description="Optional. With a token, Cardmix reads its list from Plex, which is faster than scanning files. Example: http://192.168.1.10:32400" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Plex token" Target="PLEX_TOKEN" Default="" Mode="" Description="Optional. Goes with the Plex address." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Yoto client ID" Target="YOTO_CLIENT_ID" Default="" Mode="" Description="Optional, for sending cards straight to Yoto. Create a public client at dashboard.yoto.dev. The Settings page has the steps." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Audio type" Target="AUDIO_FORMAT" Default="mp3|m4a|opus|flac|wav" Mode="" Description="Starting point for new cards. Every card can change it." Type="Variable" Display="advanced" Required="false" Mask="false">mp3</Config>
+  <Config Name="Audio bitrate" Target="AUDIO_BITRATE" Default="192|64|96|128|160|224|256|320" Mode="" Description="kbps. At 192, a full 5 hour card stays under Yoto's 500 MB." Type="Variable" Display="advanced" Required="false" Mask="false">192</Config>
+  <Config Name="Cache limit (GB)" Target="CACHE_MAX_GB" Default="3" Mode="" Description="Space for previews, converted files and ZIPs. The oldest go first." Type="Variable" Display="advanced" Required="false" Mask="false">3</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User the app runs as." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group the app runs as." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

@@ -1,0 +1,6 @@
+fastapi==0.170.8
+uvicorn==0.55.0
+httpx==0.29.0
+pillow==13.0.0
+mutagen==1.48.1
+python-multipart==0.0.36

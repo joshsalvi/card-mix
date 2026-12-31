@@ -1,0 +1,28 @@
+services:
+  cardmix:
+    image: ghcr.io/joshsalvi/card-mix:latest
+    container_name: cardmix
+    ports:
+      - "8385:8385"
+    environment:
+      PUID: "99"
+      PGID: "100"
+      TZ: America/New_York
+      COMFYUI_URL: ""       # http://SERVER-IP:8188
+      OLLAMA_URL: ""        # http://SERVER-IP:11434
+      APP_PASSWORD: ""      # blank = no login page
+      CACHE_MAX_GB: "3"
+    volumes:
+      - /mnt/user/appdata/cardmix:/config
+      - /mnt/user/data/media/music:/music:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    cpu_shares: 512      # gives way to busier containers
+    mem_limit: 1g
+    restart: unless-stopped
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:8385]/"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/joshsalvi/card-mix/main/unraid/icon.png"
